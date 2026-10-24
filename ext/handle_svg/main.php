@@ -18,10 +18,8 @@ final class SVGFileHandler extends DataHandlerExtension
         if ($this->supported_mime($event->mime)) {
             // If the SVG handler intends to handle this file,
             // then sanitise it before touching it
-            $sanitizer = new Sanitizer();
-            $sanitizer->removeRemoteReferences(true);
             $dirtySVG = $event->tmpname->get_contents();
-            $cleanSVG = false_throws($sanitizer->sanitize($dirtySVG));
+            $cleanSVG = $this->sanitize_svg($dirtySVG);
             $event->hash = md5($cleanSVG);
             $new_tmpname = shm_tempnam("svg");
             $new_tmpname->put_contents($cleanSVG);
@@ -37,10 +35,8 @@ final class SVGFileHandler extends DataHandlerExtension
         if ($this->check_contents($event->tmp_filename)) {
             // Sanitise SVG on replace to prevent users with REPLACE_IMAGE
             // permission from storing SVGs with malicious content
-            $sanitizer = new Sanitizer();
-            $sanitizer->removeRemoteReferences(true);
             $dirtySVG = $event->tmp_filename->get_contents();
-            $cleanSVG = false_throws($sanitizer->sanitize($dirtySVG));
+            $cleanSVG = $this->sanitize_svg($dirtySVG);
             $event->tmp_filename->put_contents($cleanSVG);
             $event->new_hash = md5($cleanSVG);
         }
@@ -84,6 +80,21 @@ final class SVGFileHandler extends DataHandlerExtension
 
         $msp = new MiniSVGParser($tmpname->str());
         return $msp->valid;
+    }
+
+    private function sanitize_svg(string $dirtySVG): string
+    {
+        // Silence deprecation notices raised by the sanitizer library,
+        // and restore the previous reporting level afterwards
+        $old_level = error_reporting();
+        error_reporting($old_level & ~E_DEPRECATED);
+        try {
+            $sanitizer = new Sanitizer();
+            $sanitizer->removeRemoteReferences(true);
+            return false_throws($sanitizer->sanitize($dirtySVG));
+        } finally {
+            error_reporting($old_level);
+        }
     }
 }
 
