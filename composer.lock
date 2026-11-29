@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1ab38df79295a967f87f81fd473255c4",
+    "content-hash": "28cac8f951b32ecbfee1cae5e6720fe0",
     "packages": [
         {
             "name": "automattic/akismet-sdk",
@@ -1569,16 +1569,16 @@
         },
         {
             "name": "shish/microotlp",
-            "version": "v1.0.2",
+            "version": "v1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/shish/microotlp.git",
-                "reference": "4e8a77d841fd756120ffa2943524d86b998908a5"
+                "reference": "919e0afba65e532fb4230f2db1d3e7349d7bd5be"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/shish/microotlp/zipball/4e8a77d841fd756120ffa2943524d86b998908a5",
-                "reference": "4e8a77d841fd756120ffa2943524d86b998908a5",
+                "url": "https://api.github.com/repos/shish/microotlp/zipball/919e0afba65e532fb4230f2db1d3e7349d7bd5be",
+                "reference": "919e0afba65e532fb4230f2db1d3e7349d7bd5be",
                 "shasum": ""
             },
             "require": {
@@ -1616,10 +1616,10 @@
             ],
             "support": {
                 "issues": "https://github.com/shish/microotlp/issues",
-                "source": "https://github.com/shish/microotlp/tree/v1.0.2"
+                "source": "https://github.com/shish/microotlp/tree/v1.1.0"
             },
-            "time": "2026-11-15T00:40:44+00:00",
-            "published-time": "2026-11-15T00:42:55+00:00"
+            "time": "2026-12-10T23:05:53+00:00",
+            "published-time": "2026-12-10T23:06:47+00:00"
         },
         {
             "name": "symfony/console",
