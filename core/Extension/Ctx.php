@@ -11,7 +11,6 @@ final class Ctx
     public static Database $database;
     public static EventBus $event_bus;
     public static Page $page;
-    public static \MicroOTLP\SpanBuilder $root_span;
     public static \MicroOTLP\Client $tracer;
     public static User $user;
 }
