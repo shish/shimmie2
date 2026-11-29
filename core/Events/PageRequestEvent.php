@@ -99,7 +99,9 @@ final class PageRequestEvent extends Event
             }
         }
 
-        Ctx::$root_span->setName("{$this->method} $name");
+        if (count(Ctx::$tracer->spanStack) > 0 && Ctx::$tracer->spanStack[0]->span->jsonSerialize()["name"] === "Root") {
+            Ctx::$tracer->spanStack[0]->setName("{$this->method} $name");
+        }
 
         // if we matched the method and the path, but the page requires
         // authentication and the user is not authenticated, then complain
