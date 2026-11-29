@@ -28,45 +28,41 @@ if (!file_exists("data/config/shimmie.conf.php")) {
 
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *\
-* Load files                                                                *
-\* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
-
-@include_once "data/config/shimmie.conf.php";
-@include_once "data/config/extensions.conf.php";
-
-_set_up_shimmie_environment();
-Ctx::$tracer = new \MicroOTLP\Client(
-    resourceAttributes: [
-        'service.name' => 'shimmie2',
-        'service.instance.id' => gethostname() ?: 'unknown',
-        'service.version' => SysConfig::getVersion(),
-    ],
-    scopeAttributes: [],
-);
-// Override TS to show that bootstrapping started in the past
-Ctx::$root_span = Ctx::$tracer->startSpan("Root", startTime: (int)($_SERVER["REQUEST_TIME_FLOAT"] * 1e9));
-$sBoot = Ctx::$tracer->startSpan("Bootstrap", startTime: (int)($_SERVER["REQUEST_TIME_FLOAT"] * 1e9));
-_load_ext_files();
-// Depends on core files
-Ctx::$cache = load_cache(SysConfig::getCacheDsn());
-Ctx::$database = new Database(SysConfig::getDatabaseDsn());
-// $config depends on _load_ext_files (to load config.php files and
-// calculate defaults) and $cache (to cache config values)
-Ctx::$config = new DatabaseConfig(Ctx::$database);
-// theme files depend on $config (theme name is a config value)
-_load_theme_files();
-// $page depends on theme files (to load theme-specific Page class)
-Ctx::$page = Themelet::get_theme_class(Page::class) ?? new Page();
-// $event_bus depends on ext/*/main.php being loaded
-Ctx::$event_bus = new EventBus();
-$sBoot->end();
-
-/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *\
 * Send events, display output                                               *
 \* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
 function main(): int
 {
+    @include_once "data/config/shimmie.conf.php";
+    @include_once "data/config/extensions.conf.php";
+
+    _set_up_shimmie_environment();
+    Ctx::$tracer = new \MicroOTLP\Client(
+        resourceAttributes: [
+            'service.name' => 'shimmie2',
+            'service.instance.id' => gethostname() ?: 'unknown',
+            'service.version' => SysConfig::getVersion(),
+        ],
+        scopeAttributes: [],
+    );
+    // Override TS to show that bootstrapping started in the past
+    $sRoot = Ctx::$tracer->startSpan("Root", startTime: (int)($_SERVER["REQUEST_TIME_FLOAT"] * 1e9));
+    $sBoot = Ctx::$tracer->startSpan("Bootstrap", startTime: (int)($_SERVER["REQUEST_TIME_FLOAT"] * 1e9));
+    _load_ext_files();
+    // Depends on core files
+    Ctx::$cache = load_cache(SysConfig::getCacheDsn());
+    Ctx::$database = new Database(SysConfig::getDatabaseDsn());
+    // $config depends on _load_ext_files (to load config.php files and
+    // calculate defaults) and $cache (to cache config values)
+    Ctx::$config = new DatabaseConfig(Ctx::$database);
+    // theme files depend on $config (theme name is a config value)
+    _load_theme_files();
+    // $page depends on theme files (to load theme-specific Page class)
+    Ctx::$page = Themelet::get_theme_class(Page::class) ?? new Page();
+    // $event_bus depends on ext/*/main.php being loaded
+    Ctx::$event_bus = new EventBus();
+    $sBoot->end();
+
     // Ctx::$tracer->mark($_SERVER["REQUEST_URI"] ?? "No Request");
     $sMain = Ctx::$tracer->startSpan(
         "Main",
@@ -142,7 +138,7 @@ function main(): int
         );
         $exit_code = 1;
     } finally {
-        Ctx::$root_span->end();
+        $sRoot->end();
         $iee?->run_shutdown_handlers();
     }
     return $exit_code;
