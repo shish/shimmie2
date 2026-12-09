@@ -11,5 +11,6 @@ final class ZoomToClickInfo extends ExtensionInfo
     public string $name = "Zoom to Click";
     public array $authors = ["Mjokfox" => "mailto:mjokfox@findafox.net"];
     public string $description = "Click on an image to zoom to that point";
+    public array $conflicts = [ZoomLightboxInfo::KEY, ZoomToFitInfo::KEY];
     public ExtensionCategory $category = ExtensionCategory::GENERAL;
 }
