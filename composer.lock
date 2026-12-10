@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5ee4f52ba407d531b3bbd72f1c63033f",
+    "content-hash": "0a53288718ea523860eedc8189d38627",
     "packages": [
         {
             "name": "bower-asset/jquery",
@@ -955,16 +955,16 @@
         },
         {
             "name": "shish/microotlp",
-            "version": "v1.0.0",
+            "version": "v1.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/shish/microotlp.git",
-                "reference": "2e0e54520e851961de7a2ab9d26c79593bbec867"
+                "reference": "b6caffe9c6d50cc6f8f164a344d2c9417b5fdec4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/shish/microotlp/zipball/2e0e54520e851961de7a2ab9d26c79593bbec867",
-                "reference": "2e0e54520e851961de7a2ab9d26c79593bbec867",
+                "url": "https://api.github.com/repos/shish/microotlp/zipball/b6caffe9c6d50cc6f8f164a344d2c9417b5fdec4",
+                "reference": "b6caffe9c6d50cc6f8f164a344d2c9417b5fdec4",
                 "shasum": ""
             },
             "require": {
@@ -1002,9 +1002,10 @@
             ],
             "support": {
                 "issues": "https://github.com/shish/microotlp/issues",
-                "source": "https://github.com/shish/microotlp/tree/v1.0.0"
+                "source": "https://github.com/shish/microotlp/tree/v1.1.1"
             },
-            "time": "2026-03-13T15:52:13+00:00"
+            "time": "2026-12-11T04:53:12+00:00",
+            "published-time": "2026-12-11T04:57:20+00:00"
         },
         {
             "name": "symfony/console",
@@ -5805,5 +5806,5 @@
     "platform-overrides": {
         "php": "8.4.0"
     },
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }
