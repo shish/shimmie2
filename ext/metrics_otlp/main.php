@@ -62,7 +62,7 @@ final class MetricsOTLP extends Extension
 
             Ctx::$tracer->logExponentialHistogramValue(
                 "shimmie.request.memory",
-                memory_get_peak_usage(true),
+                memory_get_peak_usage(false), // true=round up to 2MB allocation
                 unit: Units::BYTES,
                 attributes: ["type" => $this->type],
             );
