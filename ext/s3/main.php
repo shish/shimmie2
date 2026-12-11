@@ -18,6 +18,29 @@ final class S3 extends Extension
     public int $synced = 0;
 
     #[EventListener]
+    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    {
+        $counts = ["sync" => 0, "delete" => 0];
+        $pairs = Ctx::$database->get_pairs("SELECT action, COUNT(*) FROM s3_sync_queue GROUP BY action");
+        foreach ($pairs as $action => $count) {
+            $name = match ($action) {
+                "S" => "sync",
+                "D" => "delete",
+                default => $action,
+            };
+            $counts[$name] = (int)$count;
+        }
+        foreach ($counts as $action => $count) {
+            Ctx::$tracer->logGauge(
+                "shimmie.global.s3_queue.size",
+                $count,
+                unit: "{item}",
+                attributes: ["action" => $action],
+            );
+        }
+    }
+
+    #[EventListener]
     public function onDatabaseUpgrade(DatabaseUpgradeEvent $event): void
     {
         $database = Ctx::$database;

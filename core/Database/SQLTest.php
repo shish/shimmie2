@@ -40,6 +40,33 @@ final class SQLTest extends ShimmiePHPUnitTestCase
     }
 
     /**
+     * The exponential histogram bucket index used by the OTLP client, in SQL.
+     * ROUND is needed before CEIL, as LOG(2, 2^29) * 4 is 116.00000000000001
+     * on SQLite, which would otherwise land in the next bucket. The results
+     * are cast to int in PHP, so no SQL CAST is needed.
+     */
+    public function testLogExponentialBuckets(): void
+    {
+        $expected = [
+            1 => -1,
+            2 => 3,
+            3 => 6,
+            5 => 9,
+            8 => 11,
+            2 ** 29 => 115,
+            2 ** 31 => 123,
+            2 ** 62 => 247,
+        ];
+        foreach ($expected as $value => $bucket) {
+            self::assertSame(
+                $bucket,
+                (int)Ctx::$database->get_one("SELECT CEIL(ROUND(LOG(2, :value) * 4, 9)) - 1", ["value" => $value]),
+                "bucket for $value"
+            );
+        }
+    }
+
+    /**
      * confirm that strtolower does not work with Cyrillic, but mb_strtolower
      * does - if this test fails, then the database test below makes no sense
      */

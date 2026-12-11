@@ -97,6 +97,16 @@ final class Pools extends Extension
     public const KEY = "pools";
 
     #[EventListener]
+    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    {
+        Ctx::$tracer->logGauge(
+            "shimmie.global.pool.count",
+            (int)Ctx::$database->get_one("SELECT COUNT(*) FROM pools"),
+            unit: "{pool}",
+        );
+    }
+
+    #[EventListener]
     public function onInitExt(InitExtEvent $event): void
     {
         Post::$prop_types["image_order"] = PostPropType::INT;

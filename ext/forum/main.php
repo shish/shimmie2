@@ -159,6 +159,21 @@ final class Forum extends Extension
     public const VERSION_KEY = "forum_version";
 
     #[EventListener]
+    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    {
+        Ctx::$tracer->logGauge(
+            "shimmie.global.forum.thread.count",
+            (int)Ctx::$database->get_one("SELECT COUNT(*) FROM forum_threads"),
+            unit: "{thread}",
+        );
+        Ctx::$tracer->logGauge(
+            "shimmie.global.forum.post.count",
+            (int)Ctx::$database->get_one("SELECT COUNT(*) FROM forum_posts"),
+            unit: "{post}",
+        );
+    }
+
+    #[EventListener]
     public function onDatabaseUpgrade(DatabaseUpgradeEvent $event): void
     {
         if ($this->get_version() < 5) {

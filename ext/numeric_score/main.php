@@ -104,6 +104,24 @@ final class NumericScore extends Extension
     public const KEY = "numeric_score";
 
     #[EventListener]
+    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    {
+        $counts = [1 => 0, -1 => 0];
+        $pairs = Ctx::$database->get_pairs("SELECT score, COUNT(*) FROM numeric_score_votes GROUP BY score");
+        foreach ($pairs as $score => $count) {
+            $counts[(int)$score] = (int)$count;
+        }
+        foreach ($counts as $score => $count) {
+            Ctx::$tracer->logGauge(
+                "shimmie.global.numeric_score_vote.count",
+                $count,
+                unit: "{vote}",
+                attributes: ["score" => $score],
+            );
+        }
+    }
+
+    #[EventListener]
     public function onInitExt(InitExtEvent $event): void
     {
         Post::$prop_types["numeric_score"] = PostPropType::INT;

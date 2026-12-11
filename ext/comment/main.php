@@ -152,6 +152,16 @@ final class CommentList extends Extension
     public const VERSION_KEY = "ext_comments_version";
 
     #[EventListener]
+    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    {
+        Ctx::$tracer->logGauge(
+            "shimmie.global.comment.count",
+            (int)Ctx::$database->get_one("SELECT COUNT(*) FROM comments"),
+            unit: "{comment}",
+        );
+    }
+
+    #[EventListener]
     public function onInitExt(InitExtEvent $event): void
     {
         Post::$prop_types["comments_locked"] = PostPropType::BOOL;

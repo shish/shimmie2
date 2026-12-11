@@ -58,6 +58,16 @@ final class ImageBan extends Extension
     public const VERSION_KEY = "ext_imageban_version";
 
     #[EventListener]
+    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    {
+        Ctx::$tracer->logGauge(
+            "shimmie.global.hash_ban.count",
+            (int)Ctx::$database->get_one("SELECT COUNT(*) FROM image_bans"),
+            unit: "{ban}",
+        );
+    }
+
+    #[EventListener]
     public function onDatabaseUpgrade(DatabaseUpgradeEvent $event): void
     {
         $database = Ctx::$database;

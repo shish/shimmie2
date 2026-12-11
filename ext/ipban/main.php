@@ -73,6 +73,26 @@ final class IPBan extends Extension
 {
     public const KEY = "ipban";
 
+    #[EventListener]
+    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    {
+        $bans = Ctx::$database->get_row("SELECT COUNT(*) AS total, SUM(CASE WHEN expires IS NULL OR expires > now() THEN 1 ELSE 0 END) AS active FROM bans");
+        assert($bans !== null);
+        $active = (int)$bans["active"];
+        Ctx::$tracer->logGauge(
+            "shimmie.global.ip_ban.count",
+            $active,
+            unit: "{ban}",
+            attributes: ["active" => true],
+        );
+        Ctx::$tracer->logGauge(
+            "shimmie.global.ip_ban.count",
+            (int)$bans["total"] - $active,
+            unit: "{ban}",
+            attributes: ["active" => false],
+        );
+    }
+
     #[EventListener(priority: 10)]
     public function onInitExt(InitExtEvent $event): void
     {

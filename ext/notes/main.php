@@ -14,6 +14,16 @@ final class Notes extends Extension
     public const KEY = "notes";
 
     #[EventListener]
+    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    {
+        Ctx::$tracer->logGauge(
+            "shimmie.global.note.count",
+            (int)Ctx::$database->get_one("SELECT COUNT(*) FROM notes"),
+            unit: "{note}",
+        );
+    }
+
+    #[EventListener]
     public function onInitExt(InitExtEvent $event): void
     {
         Post::$prop_types["notes"] = PostPropType::INT;
