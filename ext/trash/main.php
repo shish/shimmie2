@@ -10,10 +10,10 @@ final class Trash extends Extension
     public const KEY = "trash";
 
     #[EventListener]
-    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    public function onLogSiteMetrics(LogSiteMetricsEvent $event): void
     {
         Ctx::$tracer->logGauge(
-            "shimmie.global.trashed_post.count",
+            "shimmie.site.trashed_post.count",
             (int)Ctx::$database->get_one("SELECT COUNT(*) FROM images WHERE trash = TRUE"),
             unit: "{post}",
         );

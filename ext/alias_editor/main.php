@@ -54,10 +54,10 @@ final class AliasEditor extends Extension
     public const KEY = "alias_editor";
 
     #[EventListener]
-    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    public function onLogSiteMetrics(LogSiteMetricsEvent $event): void
     {
         Ctx::$tracer->logGauge(
-            "shimmie.global.alias.count",
+            "shimmie.site.alias.count",
             (int)Ctx::$database->get_one("SELECT COUNT(*) FROM aliases"),
             unit: "{alias}",
         );

@@ -132,7 +132,7 @@ final class PostTags extends Extension
     }
 
     #[EventListener]
-    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    public function onLogSiteMetrics(LogSiteMetricsEvent $event): void
     {
         // Bucket i covers (2^(i/2^scale), 2^((i+1)/2^scale)], matching the client's
         // logExponentialHistogramValue(). The bucket maths is done in SQL, with one
@@ -183,7 +183,7 @@ final class PostTags extends Extension
         }
 
         Ctx::$tracer->logExponentialHistogram(
-            "shimmie.global.tag.usage",
+            "shimmie.site.tag.usage",
             $count,
             $total,
             $scale,

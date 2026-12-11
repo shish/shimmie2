@@ -18,7 +18,7 @@ final class S3 extends Extension
     public int $synced = 0;
 
     #[EventListener]
-    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    public function onLogSiteMetrics(LogSiteMetricsEvent $event): void
     {
         $counts = ["sync" => 0, "delete" => 0];
         $pairs = Ctx::$database->get_pairs("SELECT action, COUNT(*) FROM s3_sync_queue GROUP BY action");
@@ -32,7 +32,7 @@ final class S3 extends Extension
         }
         foreach ($counts as $action => $count) {
             Ctx::$tracer->logGauge(
-                "shimmie.global.s3_queue.size",
+                "shimmie.site.s3_queue.size",
                 $count,
                 unit: "{item}",
                 attributes: ["action" => $action],

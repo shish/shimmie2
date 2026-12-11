@@ -34,10 +34,10 @@ final class NotATag extends Extension
     public const VERSION_KEY = "ext_notatag_version";
 
     #[EventListener]
-    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    public function onLogSiteMetrics(LogSiteMetricsEvent $event): void
     {
         Ctx::$tracer->logGauge(
-            "shimmie.global.untag.count",
+            "shimmie.site.untag.count",
             (int)Ctx::$database->get_one("SELECT COUNT(*) FROM untags"),
             unit: "{untag}",
         );

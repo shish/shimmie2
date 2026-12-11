@@ -14,10 +14,10 @@ final class Notes extends Extension
     public const KEY = "notes";
 
     #[EventListener]
-    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    public function onLogSiteMetrics(LogSiteMetricsEvent $event): void
     {
         Ctx::$tracer->logGauge(
-            "shimmie.global.note.count",
+            "shimmie.site.note.count",
             (int)Ctx::$database->get_one("SELECT COUNT(*) FROM notes"),
             unit: "{note}",
         );
