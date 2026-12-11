@@ -10,6 +10,16 @@ final class Trash extends Extension
     public const KEY = "trash";
 
     #[EventListener]
+    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    {
+        Ctx::$tracer->logGauge(
+            "shimmie.global.trashed_post.count",
+            (int)Ctx::$database->get_one("SELECT COUNT(*) FROM images WHERE trash = TRUE"),
+            unit: "{post}",
+        );
+    }
+
+    #[EventListener]
     public function onInitExt(InitExtEvent $event): void
     {
         Post::$prop_types["trash"] = PostPropType::BOOL;

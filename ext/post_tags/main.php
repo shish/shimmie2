@@ -132,6 +132,71 @@ final class PostTags extends Extension
     }
 
     #[EventListener]
+    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    {
+        // Bucket i covers (2^(i/2^scale), 2^((i+1)/2^scale)], matching the client's
+        // logExponentialHistogramValue(). The bucket maths is done in SQL, with one
+        // row per bucket; zero-count tags get a NULL bucket. The ROUND is needed
+        // because LOG(2, 2^29) * 4 is 116.00000000000001 on SQLite, which CEIL would
+        // push into the next bucket.
+        $scale = 2;
+        $perDoubling = 2 ** $scale;
+        $rows = Ctx::$database->get_all(
+            "SELECT bucket, COUNT(*) AS n, SUM(count) AS total, MIN(count) AS min, MAX(count) AS max
+            FROM (
+                SELECT count, CASE WHEN count > 0 THEN CEIL(ROUND(LOG(2, count) * $perDoubling, 9)) - 1 END AS bucket
+                FROM tags
+            ) t
+            GROUP BY bucket"
+        );
+
+        $zeroCount = 0;
+        $count = 0;
+        $total = 0;
+        $min = PHP_INT_MAX;
+        $max = 0;
+        /** @var array<int, int> $buckets */
+        $buckets = [];
+        foreach ($rows as $row) {
+            $n = (int)$row["n"];
+            $count += $n;
+            $total += (int)$row["total"];
+            $min = min($min, (int)$row["min"]);
+            $max = max($max, (int)$row["max"]);
+            if ($row["bucket"] === null) {
+                $zeroCount = $n;
+            } else {
+                $buckets[(int)$row["bucket"]] = $n;
+            }
+        }
+        if ($count === 0) {
+            $min = 0;
+        }
+
+        $positive = ["offset" => 0, "bucketCounts" => []];
+        if ($buckets) {
+            $offset = min(array_keys($buckets));
+            $positive = [
+                "offset" => $offset,
+                "bucketCounts" => array_map(fn ($i) => $buckets[$i] ?? 0, range($offset, max(array_keys($buckets)))),
+            ];
+        }
+
+        Ctx::$tracer->logExponentialHistogram(
+            "shimmie.global.tag.usage",
+            $count,
+            $total,
+            $scale,
+            $zeroCount,
+            $positive,
+            $min,
+            $max,
+            0,
+            unit: "{image}",
+        );
+    }
+
+    #[EventListener]
     public function onCliGen(CliGenEvent $event): void
     {
         $event->app->register('tag-replace')
