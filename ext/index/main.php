@@ -114,6 +114,16 @@ final class Index extends Extension
     }
 
     #[EventListener]
+    public function onLogSiteMetrics(LogSiteMetricsEvent $event): void
+    {
+        Ctx::$tracer->logGauge(
+            "shimmie.site.post.count",
+            (int)Ctx::$database->get_one("SELECT COUNT(*) FROM images"),
+            unit: "{post}",
+        );
+    }
+
+    #[EventListener]
     public function onCliGen(CliGenEvent $event): void
     {
         $event->app->register('search')
