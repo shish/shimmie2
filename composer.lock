@@ -1569,16 +1569,16 @@
         },
         {
             "name": "shish/microotlp",
-            "version": "v1.1.0",
+            "version": "v1.1.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/shish/microotlp.git",
-                "reference": "919e0afba65e532fb4230f2db1d3e7349d7bd5be"
+                "reference": "b6caffe9c6d50cc6f8f164a344d2c9417b5fdec4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/shish/microotlp/zipball/919e0afba65e532fb4230f2db1d3e7349d7bd5be",
-                "reference": "919e0afba65e532fb4230f2db1d3e7349d7bd5be",
+                "url": "https://api.github.com/repos/shish/microotlp/zipball/b6caffe9c6d50cc6f8f164a344d2c9417b5fdec4",
+                "reference": "b6caffe9c6d50cc6f8f164a344d2c9417b5fdec4",
                 "shasum": ""
             },
             "require": {
@@ -1616,10 +1616,10 @@
             ],
             "support": {
                 "issues": "https://github.com/shish/microotlp/issues",
-                "source": "https://github.com/shish/microotlp/tree/v1.1.0"
+                "source": "https://github.com/shish/microotlp/tree/v1.1.1"
             },
-            "time": "2026-12-10T23:05:53+00:00",
-            "published-time": "2026-12-10T23:06:47+00:00"
+            "time": "2026-12-11T04:53:12+00:00",
+            "published-time": "2026-12-11T04:57:20+00:00"
         },
         {
             "name": "symfony/console",
