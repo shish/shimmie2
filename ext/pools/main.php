@@ -97,10 +97,10 @@ final class Pools extends Extension
     public const KEY = "pools";
 
     #[EventListener]
-    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    public function onLogSiteMetrics(LogSiteMetricsEvent $event): void
     {
         Ctx::$tracer->logGauge(
-            "shimmie.global.pool.count",
+            "shimmie.site.pool.count",
             (int)Ctx::$database->get_one("SELECT COUNT(*) FROM pools"),
             unit: "{pool}",
         );

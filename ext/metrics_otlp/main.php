@@ -79,14 +79,14 @@ final class MetricsOTLP extends Extension
     #[EventListener]
     public function onCliGen(CliGenEvent $event): void
     {
-        $event->app->register('metrics:log-globals')
+        $event->app->register('metrics:log-site')
             ->setDescription("Log site-wide stats as metrics (intended to be run from cron)")
             ->setCode(function (InputInterface $input, OutputInterface $output): int {
                 // stats queries can be slow on big sites, so don't let them hit timeouts
                 Ctx::$event_bus->set_timeout(null);
                 Ctx::$database->set_timeout(null);
                 // gauges are flushed by the shutdown handler in onInitExt
-                send_event(new LogGlobalMetricsEvent());
+                send_event(new LogSiteMetricsEvent());
                 return Command::SUCCESS;
             });
     }

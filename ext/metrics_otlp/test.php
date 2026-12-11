@@ -9,18 +9,18 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 final class MetricsOTLPTest extends ShimmiePHPUnitTestCase
 {
-    public function testLogGlobalMetrics(): void
+    public function testLogSiteMetrics(): void
     {
-        $e = send_event(new LogGlobalMetricsEvent());
-        self::assertInstanceOf(LogGlobalMetricsEvent::class, $e);
+        $e = send_event(new LogSiteMetricsEvent());
+        self::assertInstanceOf(LogSiteMetricsEvent::class, $e);
     }
 
-    public function testLogGlobalMetricsCommand(): void
+    public function testLogSiteMetricsCommand(): void
     {
         $app = new CliApp();
         send_event(new CliGenEvent($app));
 
-        $tester = new CommandTester($app->find("metrics:log-globals"));
+        $tester = new CommandTester($app->find("metrics:log-site"));
         self::assertSame(Command::SUCCESS, $tester->execute([]));
     }
 }

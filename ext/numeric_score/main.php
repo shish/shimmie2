@@ -104,7 +104,7 @@ final class NumericScore extends Extension
     public const KEY = "numeric_score";
 
     #[EventListener]
-    public function onLogGlobalMetrics(LogGlobalMetricsEvent $event): void
+    public function onLogSiteMetrics(LogSiteMetricsEvent $event): void
     {
         $counts = [1 => 0, -1 => 0];
         $pairs = Ctx::$database->get_pairs("SELECT score, COUNT(*) FROM numeric_score_votes GROUP BY score");
@@ -113,7 +113,7 @@ final class NumericScore extends Extension
         }
         foreach ($counts as $score => $count) {
             Ctx::$tracer->logGauge(
-                "shimmie.global.numeric_score_vote.count",
+                "shimmie.site.numeric_score_vote.count",
                 $count,
                 unit: "{vote}",
                 attributes: ["score" => $score],
