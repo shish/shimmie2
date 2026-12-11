@@ -139,7 +139,7 @@ jobs:
       - run: ./.github/setup-db.sh "${{ matrix.database }}"
       - run: php -v && composer -V
       - run: composer validate
-      - uses: mfinelli/setup-imagemagick@v8
+      - run: sudo apt-get update && sudo apt-get install --yes imagemagick
       - run: composer install --no-progress
       - run: composer test
 
