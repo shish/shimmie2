@@ -112,11 +112,12 @@
             "@analyse"
         ],
         "xstan": "rm -rf /tmp/phpstan/ && php -d xdebug.mode=coverage vendor/bin/phpstan --xdebug analyse --memory-limit 1G --error-format=raw | sed 's/:/ /g; s/ /:/'",
-        "format": "php-cs-fixer fix",
         "format-ci": "php-cs-fixer check --format=@auto",
+        "format": "php-cs-fixer fix",
         "analyse-ci": "phpstan analyse --memory-limit 1G --error-format=github",
         "analyse": "phpstan analyse --memory-limit 1G --error-format=raw | sed -E 's/:([0-9]+):/:\\1 /'",
-        "test": "php -d xdebug.mode=coverage vendor/bin/phpunit",
+        "test-cover": "php -d xdebug.mode=coverage vendor/bin/phpunit",
+        "test": "vendor/bin/phpunit --no-cover",
         "docker-run": "./.docker/run.php"
     }
 }
