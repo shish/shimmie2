@@ -33,7 +33,6 @@ if (file_exists("data/test-trace.json")) {
 sanitize_php();
 _set_up_shimmie_environment();
 Ctx::$tracer = new \MicroOTLP\Client();
-Ctx::$root_span = Ctx::$tracer->startSpan("Root");
 $sBoot = Ctx::$tracer->startSpan("Test Bootstrap");
 _load_ext_files();
 Ctx::$cache = load_cache(SysConfig::getCacheDsn());
@@ -58,4 +57,3 @@ if (Ctx::$database->is_transaction_open()) {
     Ctx::$database->commit();
 }
 $sBoot->end();
-Ctx::$root_span->end();

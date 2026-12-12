@@ -44,7 +44,7 @@ Ctx::$tracer = new \MicroOTLP\Client(
     scopeAttributes: [],
 );
 // Override TS to show that bootstrapping started in the past
-Ctx::$root_span = Ctx::$tracer->startSpan("Root", startTime: (int)($_SERVER["REQUEST_TIME_FLOAT"] * 1e9));
+$sRoot = Ctx::$tracer->startSpan("Root", startTime: (int)($_SERVER["REQUEST_TIME_FLOAT"] * 1e9));
 $sBoot = Ctx::$tracer->startSpan("Bootstrap", startTime: (int)($_SERVER["REQUEST_TIME_FLOAT"] * 1e9));
 _load_ext_files();
 // Depends on core files
@@ -67,6 +67,7 @@ $sBoot->end();
 
 function main(): int
 {
+    global $sRoot;
     // Ctx::$tracer->mark($_SERVER["REQUEST_URI"] ?? "No Request");
     $sMain = Ctx::$tracer->startSpan(
         "Main",
@@ -142,7 +143,7 @@ function main(): int
         );
         $exit_code = 1;
     } finally {
-        Ctx::$root_span->end();
+        $sRoot->end();
         $iee?->run_shutdown_handlers();
     }
     return $exit_code;
