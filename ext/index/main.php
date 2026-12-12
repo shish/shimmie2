@@ -65,7 +65,7 @@ final class Index extends Extension
                 if ($count_search_terms === 0 && ($page_number < 10)) {
                     // extra caching for the first few post/list pages
                     $images = cache_get_or_set(
-                        "post-list:$page_number",
+                        "post-list-$page_number",
                         fn () => Search::find_posts(($page_number - 1) * $page_size, $page_size, $search_terms),
                         60
                     );

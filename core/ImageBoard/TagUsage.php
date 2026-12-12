@@ -33,7 +33,7 @@ final class TagUsage
             return [];
         }
 
-        $cache_key = "tagusage-$search";
+        $cache_key = "tagusage-" . md5($search);
         $limitSQL = "";
         $search = str_replace('_', '\_', $search);
         $search = str_replace('%', '\%', $search);

@@ -42,7 +42,7 @@ final class ReplaceFile extends Extension
             if ($event->POST->get("source")) {
                 send_event(new SourceSetEvent($image, $event->POST->req("source")));
             }
-            Ctx::$cache->delete("thumb-block:{$image_id}");
+            Ctx::$cache->delete("thumb-block-{$image_id}");
             Ctx::$page->set_redirect(make_link("post/view/$image_id"));
         }
     }

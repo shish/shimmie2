@@ -43,7 +43,7 @@ final class TagList extends Extension
         $tags_config = Ctx::$config->get(TagListConfig::OMIT_TAGS);
 
         return cache_get_or_set(
-            "tag_list_omitted_tags:" . $tags_config,
+            "tag_list_omitted_tags-" . md5($tags_config),
             function () use ($tags_config) {
                 $tags = Tag::explode($tags_config, false);
 
@@ -184,7 +184,7 @@ final class TagList extends Extension
      */
     public static function get_related_tags(array $search, int $limit): array
     {
-        $cache_key = "related_tags:" . md5(SearchTerm::implode($search));
+        $cache_key = "related_tags-" . md5(SearchTerm::implode($search));
         $related_tags = Ctx::$cache->get($cache_key);
 
         if (is_null($related_tags)) {

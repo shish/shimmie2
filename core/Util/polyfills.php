@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Shimmie2;
 
 use Psr\SimpleCache\CacheInterface;
+use Symfony\Component\Cache\Adapter\{ApcuAdapter, ArrayAdapter, MemcachedAdapter, RedisAdapter};
+use Symfony\Component\Cache\Psr16Cache;
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *\
 * Things which should be in the core API                                    *
@@ -499,11 +501,11 @@ function cache_get_or_set(string $key, callable $callback, ?int $ttl = null): mi
 }
 
 /**
- * Load a PSR-7 compatible cache by URL, eg "redis://127.0.0.1""
+ * Load a PSR-16 compatible cache by URL, eg "redis://127.0.0.1""
  */
 function load_cache(?string $dsn): CacheInterface
 {
-    $c = null;
+    $pool = null;
     if ($dsn && !isset($_GET['DISABLE_CACHE'])) {
         $url = parse_url($dsn);
         if ($url && isset($url['scheme'])) {
@@ -513,9 +515,9 @@ function load_cache(?string $dsn): CacheInterface
                     $url['host'] ?? "127.0.0.1",
                     $url['port'] ?? 11211,
                 );
-                $c = new \Sabre\Cache\Memcached($memcache);
+                $pool = new MemcachedAdapter($memcache);
             } elseif ($url['scheme'] === "apc") {
-                $c = new \Sabre\Cache\Apcu();
+                $pool = new ApcuAdapter();
             } elseif ($url['scheme'] === "redis") {
                 $redis = new \Predis\Client([
                     'scheme' => 'tcp',
@@ -524,14 +526,14 @@ function load_cache(?string $dsn): CacheInterface
                     'username' => $url['user'] ?? null,
                     'password' => $url['pass'] ?? null,
                 ], ['prefix' => 'shm:']);
-                $c = new \Naroga\RedisCache\Redis($redis);
+                $pool = new RedisAdapter($redis);
             }
         }
     }
-    if (is_null($c)) {
-        $c = new \Sabre\Cache\Memory();
+    if (is_null($pool)) {
+        $pool = new ArrayAdapter();
     }
-    return new TracingCache($c, Ctx::$tracer);
+    return new TracingCache(new Psr16Cache($pool), Ctx::$tracer);
 }
 
 /**

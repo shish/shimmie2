@@ -56,7 +56,7 @@ final class RSSImages extends Extension
     #[EventListener]
     public function onPostInfoSet(PostInfoSetEvent $event): void
     {
-        Ctx::$cache->delete("rss-item-image:{$event->image->id}");
+        Ctx::$cache->delete("rss-item-image-{$event->image->id}");
     }
 
     /**
