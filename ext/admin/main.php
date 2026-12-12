@@ -102,6 +102,7 @@ final class AdminPage extends Extension
             ->setDescription("Get a cache value")
             ->setCode(function (InputInterface $input, OutputInterface $output): int {
                 $key = $input->getArgument('key');
+                // @phpstan-ignore psr16.cacheKey (admin tool, the key is whatever the user typed)
                 $output->writeln(var_export(Ctx::$cache->get($key), true));
                 return Command::SUCCESS;
             });
@@ -112,6 +113,7 @@ final class AdminPage extends Extension
             ->setCode(function (InputInterface $input, OutputInterface $output): int {
                 $key = $input->getArgument('key');
                 $value = $input->getArgument('value');
+                // @phpstan-ignore psr16.cacheKey (admin tool, the key is whatever the user typed)
                 Ctx::$cache->set($key, $value, 60);
                 return Command::SUCCESS;
             });
@@ -120,6 +122,7 @@ final class AdminPage extends Extension
             ->setDescription("Delete a cache value")
             ->setCode(function (InputInterface $input, OutputInterface $output): int {
                 $key = $input->getArgument('key');
+                // @phpstan-ignore psr16.cacheKey (admin tool, the key is whatever the user typed)
                 Ctx::$cache->delete($key);
                 return Command::SUCCESS;
             });

@@ -8,6 +8,9 @@ use GQLA\Query;
 
 final class Search
 {
+    public const CK_POST_COUNT = "post_count";
+    public const CK_POST_COUNT_QUERY = "search-%s.post_count";
+
     /**
      * The search code is dark and full of horrors, and it's not always clear
      * what's going on. This is a list of the steps that the search code took
@@ -117,7 +120,7 @@ final class Search
 
     private static function count_total_posts(): int
     {
-        return cache_get_or_set("image-count", fn () => (int)Ctx::$database->get_one("SELECT COUNT(*) FROM images"), 600);
+        return cache_get_or_set(self::CK_POST_COUNT, fn () => (int)Ctx::$database->get_one("SELECT COUNT(*) FROM images"), 600);
     }
 
     /**
@@ -148,7 +151,7 @@ final class Search
         } else {
             // complex query
             // implode(tags) can be too long for memcache, so use the hash of tags as the key
-            $cache_key = "image-count:" . md5(SearchTerm::implode($terms));
+            $cache_key = cache_key(self::CK_POST_COUNT_QUERY, SearchTerm::implode($terms));
             $total = Ctx::$cache->get($cache_key);
             if (is_null($total)) {
                 $params = SearchParameters::from_terms($terms);

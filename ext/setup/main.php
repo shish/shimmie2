@@ -142,7 +142,7 @@ final class Setup extends Extension
             ->setDescription('Set a config value')
             ->setCode(function (InputInterface $input, OutputInterface $output): int {
                 Ctx::$config->set($input->getArgument('key'), $input->getArgument('value'));
-                Ctx::$cache->delete("config");
+                Ctx::$cache->delete(DatabaseConfig::CK_CONFIG_TYPED);
                 return Command::SUCCESS;
             });
     }

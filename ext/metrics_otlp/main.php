@@ -64,13 +64,13 @@ final class MetricsOTLP extends Extension
         );
         Ctx::$tracer->logExponentialHistogramValue(
             "shimmie.request.cache_lookups",
-            Ctx::$cache->get("__etc_cache_hits", 0),
+            Ctx::$cache->get(TracingCache::CK_CACHE_HITS, 0),
             unit: "{lookup}",
             attributes: ["type" => $this->type, "result" => "hit"],
         );
         Ctx::$tracer->logExponentialHistogramValue(
             "shimmie.request.cache_lookups",
-            Ctx::$cache->get("__etc_cache_misses", 0),
+            Ctx::$cache->get(TracingCache::CK_CACHE_MISSES, 0),
             unit: "{lookup}",
             attributes: ["type" => $this->type, "result" => "miss"],
         );

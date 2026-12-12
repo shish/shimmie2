@@ -31,6 +31,10 @@ parameters:
   ignoreErrors:
     - message: '#Function .* is unsafe to use.*$#'
     - message: '#Path in include_once\(\) "data/.*" is not a file or it does not exist.#'
+    # TracingCache is a pass-through wrapper around the real cache, so its keys
+    # are whatever the caller of TracingCache gave it
+    - identifier: psr16.cacheKey
+      path: core/Cache/TracingCache.php
   strictRules:
     booleansInConditions: false
     disallowedEmpty: false
@@ -48,10 +52,15 @@ parameters:
         regex: '/^[a-z\-=]+$/'
       hash-string:
         regex: '#^[0-9a-fA-F]{32}$#'
+  psr16CacheKey:
+    functions:
+      - 'Shimmie2\cache_key'
 includes:
   - vendor/thecodingmachine/phpstan-safe-rule/phpstan-safe-rule.neon
   - vendor/phpstan/phpstan-strict-rules/rules.neon
   - vendor/shish/phpstan-matchy-string/rules.neon
+  - vendor/shish/phpstan-psr16-cache-key/rules.neon
 services:
   - class: Shimmie2\ConfigGetReturnTypeExtension
     tags: [phpstan.broker.dynamicMethodReturnTypeExtension]
+

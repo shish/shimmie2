@@ -6,14 +6,13 @@ namespace Shimmie2;
 
 final class DatabaseConfig extends Config
 {
-    private string $cache_name;
+    public const CK_CONFIG_TYPED = "config2";
 
     public function __construct(
         private Database $database
     ) {
-        $this->cache_name = "config2";  // config is untyped, config2 is typed
         $this->metas = ConfigGroup::get_all_metas();
-        $this->values = cache_get_or_set($this->cache_name, function () {
+        $this->values = cache_get_or_set(self::CK_CONFIG_TYPED, function () {
             $values = [];
             foreach ($this->database->get_pairs(
                 "SELECT name, value FROM config WHERE value IS NOT NULL"
@@ -38,7 +37,7 @@ final class DatabaseConfig extends Config
 
         // rather than deleting and having some other request(s) do a thundering
         // herd of race-conditioned updates, just save the updated version once here
-        Ctx::$cache->set($this->cache_name, $this->values);
+        Ctx::$cache->set(self::CK_CONFIG_TYPED, $this->values);
         $this->database->notify("config");
     }
 }

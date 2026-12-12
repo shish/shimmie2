@@ -12,6 +12,7 @@ use MicroHTML\HTMLElement;
 final class AvatarPost extends AvatarExtension
 {
     public const KEY = "avatar_post";
+    public const CK_PAVATAR_HTML = "user-%d.pavatar_html";
 
     #[EventListener(priority: 49)]
     public function onBuildAvatar(BuildAvatarEvent $event): void
@@ -51,13 +52,13 @@ final class AvatarPost extends AvatarExtension
     public function onConfigSave(ConfigSaveEvent $event): void
     {
         if (array_key_exists(AvatarPostUserConfig::AVATAR_ID, $event->values)) {
-            Ctx::$cache->delete("Pavatar-" . Ctx::$user->id);
+            Ctx::$cache->delete(cache_key(self::CK_PAVATAR_HTML, Ctx::$user->id));
         }
     }
 
     public function avatar_html(User $user): HTMLElement|null
     {
-        return cache_get_or_set("Pavatar-{$user->id}", fn () => $this->get_avatar_html($user), 60);
+        return cache_get_or_set(cache_key(self::CK_PAVATAR_HTML, $user->id), fn () => $this->get_avatar_html($user), 60);
     }
 
     public function get_avatar_html(User $user): HTMLElement|null

@@ -150,6 +150,8 @@ final class CommentList extends Extension
 {
     public const KEY = "comment";
     public const VERSION_KEY = "ext_comments_version";
+    public const CK_COMMENT_PAGES = "comment_pages";
+    public const CK_RECENT_COMMENTS = "recent_comments";
 
     #[EventListener]
     public function onLogSiteMetrics(LogSiteMetricsEvent $event): void
@@ -293,7 +295,7 @@ final class CommentList extends Extension
                 ? "WHERE posted > now() - interval '24 hours'"
                 : "";
 
-            $total_pages = cache_get_or_set("comment_pages", fn () => (int)ceil($database->get_one("
+            $total_pages = cache_get_or_set(self::CK_COMMENT_PAGES, fn () => (int)ceil($database->get_one("
                 SELECT COUNT(c1)
                 FROM (SELECT COUNT(image_id) AS c1 FROM comments $where GROUP BY image_id) AS s1
             ") / $threads_per_page), 600);
@@ -366,7 +368,7 @@ final class CommentList extends Extension
     {
         $count = Ctx::$config->get(CommentConfig::COUNT);
         if ($count > 0) {
-            $recent = cache_get_or_set("recent_comments", fn () => Comment::get_all($count), 60);
+            $recent = cache_get_or_set(self::CK_RECENT_COMMENTS, fn () => Comment::get_all($count), 60);
             if (!empty($recent)) {
                 $this->theme->display_recent_comments($recent);
             }

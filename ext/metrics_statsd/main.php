@@ -33,8 +33,8 @@ final class StatsDInterface extends Extension
         $this->stats["shimmie.$type.files"] = count(get_included_files())."|c";
         $this->stats["shimmie.$type.queries"] = Ctx::$database->query_count."|c";
         $this->stats["shimmie.$type.events"] = Ctx::$event_bus->event_count."|c";
-        $this->stats["shimmie.$type.cache-hits"] = Ctx::$cache->get("__etc_cache_hits", -1)."|c";
-        $this->stats["shimmie.$type.cache-misses"] = Ctx::$cache->get("__etc_cache_misses", -1)."|c";
+        $this->stats["shimmie.$type.cache-hits"] = Ctx::$cache->get(TracingCache::CK_CACHE_HITS, -1)."|c";
+        $this->stats["shimmie.$type.cache-misses"] = Ctx::$cache->get(TracingCache::CK_CACHE_MISSES, -1)."|c";
     }
 
     #[EventListener]

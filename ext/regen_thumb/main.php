@@ -12,12 +12,13 @@ use Symfony\Component\Console\Output\OutputInterface;
 final class RegenThumb extends Extension
 {
     public const KEY = "regen_thumb";
+    public const CK_THUMB_BLOCK = "post-%d.thumb_html";
 
     #[EventListener]
     public function regenerate_thumbnail(Post $image, bool $force = true): bool
     {
         $event = send_event(new ThumbnailGenerationEvent($image, $force));
-        Ctx::$cache->delete("thumb-block:{$image->id}");
+        Ctx::$cache->delete(cache_key(self::CK_THUMB_BLOCK, $image->id));
         return $event->generated;
     }
 

@@ -6,13 +6,16 @@ namespace Shimmie2;
 
 final class DatabaseUserConfig extends Config
 {
+    public const CK_USER_CONFIG = "user-%d.config";
+
+    /** @var cache-key-string */
     private string $cache_name;
 
     public function __construct(
         private Database $database,
         private int $user_id,
     ) {
-        $this->cache_name = "user_config_{$user_id}";
+        $this->cache_name = cache_key(self::CK_USER_CONFIG, $user_id);
         $this->metas = UserConfigGroup::get_all_metas();
         $this->values = cache_get_or_set($this->cache_name, function () {
             $values = [];

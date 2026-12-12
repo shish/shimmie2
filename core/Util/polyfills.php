@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Shimmie2;
 
 use Psr\SimpleCache\CacheInterface;
+use Symfony\Component\Cache\Adapter\{ApcuAdapter, ArrayAdapter, MemcachedAdapter, RedisAdapter};
+use Symfony\Component\Cache\Psr16Cache;
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *\
 * Things which should be in the core API                                    *
@@ -481,7 +483,7 @@ function stringer(mixed $s): string
  * to generate it and store it in the cache.
  *
  * @template T
- * @param string $key
+ * @param cache-key-string $key
  * @param callable():T $callback
  * @param int|null $ttl
  * @return T
@@ -499,11 +501,40 @@ function cache_get_or_set(string $key, callable $callback, ?int $ttl = null): mi
 }
 
 /**
- * Load a PSR-7 compatible cache by URL, eg "redis://127.0.0.1""
+ * Build a cache key from a CK_ template. %d must be given an int; %s is given
+ * a string, which is sha3-256 hashed here so that raw user input never ends up in a key.
+ *
+ * @param cache-key-template $template
+ */
+function cache_key(string $template, int|string ...$args): string
+{
+    preg_match_all('/%([ds])/', $template, $matches);
+    $types = $matches[1];
+    if (count($types) !== count($args)) {
+        throw new \InvalidArgumentException("Cache key '$template' takes " . count($types) . " args, got " . count($args));
+    }
+    foreach ($types as $i => $type) {
+        $arg = $args[$i];
+        if ($type === 'd') {
+            if (!is_int($arg)) {
+                throw new \InvalidArgumentException("Cache key '$template' arg $i must be an int, got " . get_debug_type($arg));
+            }
+        } else {
+            if (!is_string($arg)) {
+                throw new \InvalidArgumentException("Cache key '$template' arg $i must be a string, got " . get_debug_type($arg));
+            }
+            $args[$i] = hash('sha3-256', $arg);
+        }
+    }
+    return vsprintf($template, $args);
+}
+
+/**
+ * Load a PSR-16 compatible cache by URL, eg "redis://127.0.0.1""
  */
 function load_cache(?string $dsn): CacheInterface
 {
-    $c = null;
+    $pool = null;
     if ($dsn && !isset($_GET['DISABLE_CACHE'])) {
         $url = parse_url($dsn);
         if ($url && isset($url['scheme'])) {
@@ -513,9 +544,9 @@ function load_cache(?string $dsn): CacheInterface
                     $url['host'] ?? "127.0.0.1",
                     $url['port'] ?? 11211,
                 );
-                $c = new \Sabre\Cache\Memcached($memcache);
+                $pool = new MemcachedAdapter($memcache);
             } elseif ($url['scheme'] === "apc") {
-                $c = new \Sabre\Cache\Apcu();
+                $pool = new ApcuAdapter();
             } elseif ($url['scheme'] === "redis") {
                 $redis = new \Predis\Client([
                     'scheme' => 'tcp',
@@ -524,14 +555,14 @@ function load_cache(?string $dsn): CacheInterface
                     'username' => $url['user'] ?? null,
                     'password' => $url['pass'] ?? null,
                 ], ['prefix' => 'shm:']);
-                $c = new \Naroga\RedisCache\Redis($redis);
+                $pool = new RedisAdapter($redis);
             }
         }
     }
-    if (is_null($c)) {
-        $c = new \Sabre\Cache\Memory();
+    if (is_null($pool)) {
+        $pool = new ArrayAdapter();
     }
-    return new TracingCache($c, Ctx::$tracer);
+    return new TracingCache(new Psr16Cache($pool), Ctx::$tracer);
 }
 
 /**

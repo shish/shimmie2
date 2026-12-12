@@ -13,6 +13,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 final class Index extends Extension
 {
     public const KEY = "index";
+    public const CK_POST_LIST = "post_list-%d";
 
     #[EventListener]
     public function onPageRequest(PageRequestEvent $event): void
@@ -65,7 +66,7 @@ final class Index extends Extension
                 if ($count_search_terms === 0 && ($page_number < 10)) {
                     // extra caching for the first few post/list pages
                     $images = cache_get_or_set(
-                        "post-list:$page_number",
+                        cache_key(self::CK_POST_LIST, $page_number),
                         fn () => Search::find_posts(($page_number - 1) * $page_size, $page_size, $search_terms),
                         60
                     );
