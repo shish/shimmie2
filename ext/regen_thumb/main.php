@@ -17,7 +17,7 @@ final class RegenThumb extends Extension
     public function regenerate_thumbnail(Post $image, bool $force = true): bool
     {
         $event = send_event(new ThumbnailGenerationEvent($image, $force));
-        Ctx::$cache->delete("thumb-block:{$image->id}");
+        Ctx::$cache->delete("thumb-block-{$image->id}");
         return $event->generated;
     }
 

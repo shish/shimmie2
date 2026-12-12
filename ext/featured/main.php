@@ -44,7 +44,7 @@ final class Featured extends Extension
         $fid = Ctx::$config->get(FeaturedConfig::ID);
         if (!is_null($fid)) {
             $image = cache_get_or_set(
-                "featured_image_object:$fid",
+                "featured_image_object-$fid",
                 function () use ($fid) {
                     $image = Post::by_id($fid);
                     if ($image) { // make sure the object is fully populated before saving
