@@ -246,16 +246,20 @@ final class S3 extends Extension
             if ($bucket === null) {
                 throw new ServerError("S3 bucket not set");
             }
-            $client->putObject(
-                $bucket,
-                $this->hash_to_path($image->hash),
-                $image->get_media_filename()->get_contents(),
-                [
-                    'x-amz-acl' => 'public-read',
-                    'Content-Type' => (string)$image->get_mime(),
-                    'Content-Disposition' => "inline; filename=\"$friendly\"",
-                ]
-            );
+            try {
+                $client->putObject(
+                    $bucket,
+                    $this->hash_to_path($image->hash),
+                    $image->get_media_filename()->get_contents(),
+                    [
+                        'x-amz-acl' => 'public-read',
+                        'Content-Type' => (string)$image->get_mime(),
+                        'Content-Disposition' => "inline; filename=\"$friendly\"",
+                    ]
+                );
+            } catch (\Safe\Exceptions\FilesystemException $_e) {
+                // file doesn't exist, remove from the queue
+            }
             $this->dequeue($image->hash);
         }
     }
