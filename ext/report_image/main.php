@@ -39,6 +39,7 @@ final class ImageReport
 final class ReportImage extends Extension
 {
     public const KEY = "report_image";
+    public const CK_IMAGE_REPORT_COUNT = "image_report_count";
 
     #[EventListener]
     public function onPageRequest(PageRequestEvent $event): void
@@ -79,14 +80,14 @@ final class ReportImage extends Extension
             'reporter_id' => $event->report->user_id,
             'reason' => $event->report->reason,
         ]);
-        Ctx::$cache->delete("image-report-count");
+        Ctx::$cache->delete(self::CK_IMAGE_REPORT_COUNT);
     }
 
     #[EventListener]
     public function onRemoveReportedImage(RemoveReportedImageEvent $event): void
     {
         Ctx::$database->execute("DELETE FROM image_reports WHERE id = :id", ["id" => $event->id]);
-        Ctx::$cache->delete("image-report-count");
+        Ctx::$cache->delete(self::CK_IMAGE_REPORT_COUNT);
     }
 
     #[EventListener]
@@ -134,7 +135,7 @@ final class ReportImage extends Extension
     public function onPostDeletion(PostDeletionEvent $event): void
     {
         Ctx::$database->execute("DELETE FROM image_reports WHERE image_id = :image_id", ["image_id" => $event->image->id]);
-        Ctx::$cache->delete("image-report-count");
+        Ctx::$cache->delete(self::CK_IMAGE_REPORT_COUNT);
     }
 
     #[EventListener]
@@ -146,7 +147,7 @@ final class ReportImage extends Extension
     public function delete_reports_by(int $user_id): void
     {
         Ctx::$database->execute("DELETE FROM image_reports WHERE reporter_id=:reporter_id", ['reporter_id' => $user_id]);
-        Ctx::$cache->delete("image-report-count");
+        Ctx::$cache->delete(self::CK_IMAGE_REPORT_COUNT);
     }
 
     #[EventListener]
@@ -214,7 +215,7 @@ final class ReportImage extends Extension
     public function count_reported_images(): int
     {
         return (int)cache_get_or_set(
-            "image-report-count",
+            self::CK_IMAGE_REPORT_COUNT,
             fn () => Ctx::$database->get_one("SELECT count(*) FROM image_reports"),
             600
         );

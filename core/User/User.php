@@ -16,6 +16,9 @@ use GQLA\{Field, Query, Type};
 #[Type(name: "User")]
 final class User
 {
+    public const CK_USER_ID = "user-%d.user_data";
+    public const CK_USER_SESSION_OBJ = "session-%s.user_data";
+
     public int $id;
     #[Field]
     public string $name;
@@ -85,7 +88,8 @@ final class User
 
     public static function by_session(string $name, string $session): ?User
     {
-        $user = Ctx::$cache->get("user-session-obj:$name-$session");
+        $session_key = cache_key(self::CK_USER_SESSION_OBJ, "$name-$session");
+        $user = Ctx::$cache->get($session_key);
         if (is_null($user)) {
             try {
                 $user_by_name = User::by_name($name);
@@ -95,7 +99,7 @@ final class User
             if ($user_by_name->get_session_id() === $session) {
                 $user = $user_by_name;
             }
-            Ctx::$cache->set("user-session-obj:$name-$session", $user, 600);
+            Ctx::$cache->set($session_key, $user, 600);
         }
         return $user;
     }
@@ -103,14 +107,14 @@ final class User
     public static function by_id(int $id): User
     {
         if ($id === 1) {
-            $cached = Ctx::$cache->get('user-id:'.$id);
+            $cached = Ctx::$cache->get(cache_key(self::CK_USER_ID, $id));
             if (!is_null($cached)) {
                 return new User($cached);
             }
         }
         $row = Ctx::$database->get_row("SELECT * FROM users WHERE id = :id", ["id" => $id]);
         if ($id === 1) {
-            Ctx::$cache->set('user-id:'.$id, $row, 600);
+            Ctx::$cache->set(cache_key(self::CK_USER_ID, $id), $row, 600);
         }
         if (is_null($row)) {
             throw new UserNotFound("Can't find any user with ID $id");

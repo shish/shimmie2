@@ -8,6 +8,7 @@ namespace Shimmie2;
 final class Approval extends Extension
 {
     public const KEY = "approval";
+    public const CK_PENDING_COUNT = "approval_pending_count";
 
     #[EventListener]
     public function onInitExt(InitExtEvent $event): void
@@ -22,7 +23,7 @@ final class Approval extends Extension
         if (defined("UNITTEST") || Ctx::$user->can(ApprovalPermission::BYPASS_IMAGE_APPROVAL)) {
             self::approve_image($event->image->id);
         }
-        Ctx::$cache->delete("pending-count");
+        Ctx::$cache->delete(self::CK_PENDING_COUNT);
     }
 
     #[EventListener]
@@ -73,7 +74,7 @@ final class Approval extends Extension
                 default:
                     break;
             }
-            Ctx::$cache->delete("pending-count");
+            Ctx::$cache->delete(self::CK_PENDING_COUNT);
         }
     }
 
@@ -169,7 +170,7 @@ final class Approval extends Extension
             "UPDATE images SET approved = TRUE, approved_by_id = :approved_by_id WHERE id = :id AND approved = FALSE",
             ["approved_by_id" => Ctx::$user->id, "id" => $image_id]
         );
-        Ctx::$cache->delete("pending-count");
+        Ctx::$cache->delete(self::CK_PENDING_COUNT);
     }
 
     public static function disapprove_image(int $image_id): void
@@ -180,7 +181,7 @@ final class Approval extends Extension
             "UPDATE images SET approved = FALSE, approved_by_id = NULL WHERE id = :id AND approved = TRUE",
             ["id" => $image_id]
         );
-        Ctx::$cache->delete("pending-count");
+        Ctx::$cache->delete(self::CK_PENDING_COUNT);
     }
 
     private function check_permissions(Post $image): bool
@@ -273,7 +274,7 @@ final class Approval extends Extension
         // Admins can see all unapproved posts
         if (Ctx::$user->can(ApprovalPermission::APPROVE_IMAGE)) {
             return (int)cache_get_or_set(
-                "pending-count",
+                self::CK_PENDING_COUNT,
                 fn () => Ctx::$database->get_one("SELECT count(*) FROM images WHERE approved = FALSE"),
                 600
             );

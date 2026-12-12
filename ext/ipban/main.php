@@ -72,6 +72,8 @@ final class AddIPBanEvent extends Event
 final class IPBan extends Extension
 {
     public const KEY = "ipban";
+    public const CK_IP_BANS = "ip_bans";
+    public const CK_NETWORK_BANS = "network_bans";
 
     #[EventListener]
     public function onLogSiteMetrics(LogSiteMetricsEvent $event): void
@@ -112,8 +114,8 @@ final class IPBan extends Extension
         $database = Ctx::$database;
 
         // Get lists of banned IPs and banned networks
-        $ips = Ctx::$cache->get("ip_bans");
-        $networks = Ctx::$cache->get("network_bans");
+        $ips = Ctx::$cache->get(self::CK_IP_BANS);
+        $networks = Ctx::$cache->get(self::CK_NETWORK_BANS);
         if (is_null($ips) || is_null($networks)) {
             $rows = $database->get_pairs("
 				SELECT ip, id
@@ -131,8 +133,8 @@ final class IPBan extends Extension
                 }
             }
 
-            Ctx::$cache->set("ip_bans", $ips, 60);
-            Ctx::$cache->set("network_bans", $networks, 60);
+            Ctx::$cache->set(self::CK_IP_BANS, $ips, 60);
+            Ctx::$cache->set(self::CK_NETWORK_BANS, $networks, 60);
         }
 
         // Check if our current IP is in either of the ban lists
@@ -257,8 +259,8 @@ final class IPBan extends Extension
             "INSERT INTO bans (ip, mode, reason, expires, banner_id) VALUES (:ip, :mode, :reason, :expires, :admin_id)",
             ["ip" => $ip, "mode" => $event->mode, "reason" => $event->reason, "expires" => $event->expires, "admin_id" => Ctx::$user->id]
         );
-        Ctx::$cache->delete("ip_bans");
-        Ctx::$cache->delete("network_bans");
+        Ctx::$cache->delete(self::CK_IP_BANS);
+        Ctx::$cache->delete(self::CK_NETWORK_BANS);
         Log::info("ipban", "Banned ({$event->mode}) {$ip} because '{$event->reason}' until {$event->expires}");
     }
 
@@ -269,8 +271,8 @@ final class IPBan extends Extension
         $ban = $database->get_row("SELECT * FROM bans WHERE id = :id", ["id" => $event->id]);
         if ($ban) {
             $database->execute("DELETE FROM bans WHERE id = :id", ["id" => $event->id]);
-            Ctx::$cache->delete("ip_bans");
-            Ctx::$cache->delete("network_bans");
+            Ctx::$cache->delete(self::CK_IP_BANS);
+            Ctx::$cache->delete(self::CK_NETWORK_BANS);
             Log::info("ipban", "Removed {$ban['ip']}'s ban");
         }
     }

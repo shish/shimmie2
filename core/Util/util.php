@@ -220,8 +220,8 @@ function get_debug_info_arr(): array
         "query_count" => Ctx::$database->query_count,
         // "query_log" => Ctx::$database->queries,
         "event_count" => Ctx::$event_bus->event_count,
-        "cache_hits" => Ctx::$cache->get("__etc_cache_hits"),
-        "cache_misses" => Ctx::$cache->get("__etc_cache_misses"),
+        "cache_hits" => Ctx::$cache->get(TracingCache::CK_CACHE_HITS),
+        "cache_misses" => Ctx::$cache->get(TracingCache::CK_CACHE_MISSES),
         "version" => SysConfig::getVersion(),
     ];
 }

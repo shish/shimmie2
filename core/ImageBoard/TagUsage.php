@@ -9,6 +9,8 @@ use GQLA\{Field, Query, Type};
 #[Type(name: "TagUsage")]
 final class TagUsage
 {
+    public const CK_TAG_USAGE = "tag_usage-%s-%d";
+
     public function __construct(
         #[Field]
         public string $tag,
@@ -33,7 +35,7 @@ final class TagUsage
             return [];
         }
 
-        $cache_key = "tagusage-$search";
+        $cache_key = cache_key(self::CK_TAG_USAGE, $search, $limit);
         $limitSQL = "";
         $search = str_replace('_', '\_', $search);
         $search = str_replace('%', '\%', $search);
@@ -41,7 +43,6 @@ final class TagUsage
         if ($limit !== 0) {
             $limitSQL = "LIMIT :limit";
             $SQLarr['limit'] = $limit;
-            $cache_key .= "-" . $limit;
         }
 
         $res = cache_get_or_set(

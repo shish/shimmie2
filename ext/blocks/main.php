@@ -11,6 +11,7 @@ namespace Shimmie2;
 final class Blocks extends Extension
 {
     public const KEY = "blocks";
+    public const CK_BLOCKS = "blocks";
 
     #[EventListener]
     public function onDatabaseUpgrade(DatabaseUpgradeEvent $event): void
@@ -59,7 +60,7 @@ final class Blocks extends Extension
         $database = Ctx::$database;
         $page = Ctx::$page;
 
-        $blocks = cache_get_or_set("blocks", fn () => $database->get_all("SELECT * FROM blocks"), 600);
+        $blocks = cache_get_or_set(self::CK_BLOCKS, fn () => $database->get_all("SELECT * FROM blocks"), 600);
         foreach ($blocks as $block) {
             $path = $event->path;
             if (strlen($path) < 4000 && fnmatch($block['pages'], $path)) {
@@ -77,7 +78,7 @@ final class Blocks extends Extension
                     VALUES (:pages, :title, :area, :priority, :content, :userclass)
                 ", ['pages' => $event->POST->req('pages'), 'title' => $event->POST->req('title'), 'area' => $event->POST->req('area'), 'priority' => (int)$event->POST->req('priority'), 'content' => $event->POST->req('content'), 'userclass' => $event->POST->req('userclass')]);
             Log::info("blocks", "Added Block #".($database->get_last_insert_id('blocks_id_seq'))." (".$event->POST->req('title').")");
-            Ctx::$cache->delete("blocks");
+            Ctx::$cache->delete(self::CK_BLOCKS);
             $page->set_redirect(make_link("blocks/list"));
         }
         if ($event->page_matches("blocks/update", method: "POST", permission: BlocksPermission::MANAGE_BLOCKS)) {
@@ -94,7 +95,7 @@ final class Blocks extends Extension
                     ", ['pages' => $event->POST->req('pages'), 'title' => $event->POST->req('title'), 'area' => $event->POST->req('area'), 'priority' => (int)$event->POST->req('priority'), 'content' => $event->POST->req('content'), 'userclass' => $event->POST->req('userclass'), 'id' => $event->POST->req('id')]);
                 Log::info("blocks", "Updated Block #".$event->POST->req('id')." (".$event->POST->req('title').")");
             }
-            Ctx::$cache->delete("blocks");
+            Ctx::$cache->delete(self::CK_BLOCKS);
             $page->set_redirect(make_link("blocks/list"));
         }
         if ($event->page_matches("blocks/list", permission: BlocksPermission::MANAGE_BLOCKS)) {

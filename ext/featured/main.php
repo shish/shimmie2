@@ -8,6 +8,7 @@ namespace Shimmie2;
 final class Featured extends Extension
 {
     public const KEY = "featured";
+    public const CK_FEATURED_IMAGE_OBJECT = "post-%d.featured_data";
 
     #[EventListener]
     public function onPageRequest(PageRequestEvent $event): void
@@ -44,7 +45,7 @@ final class Featured extends Extension
         $fid = Ctx::$config->get(FeaturedConfig::ID);
         if (!is_null($fid)) {
             $image = cache_get_or_set(
-                "featured_image_object:$fid",
+                cache_key(self::CK_FEATURED_IMAGE_OBJECT, $fid),
                 function () use ($fid) {
                     $image = Post::by_id($fid);
                     if ($image) { // make sure the object is fully populated before saving

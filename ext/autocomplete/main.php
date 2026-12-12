@@ -7,6 +7,7 @@ namespace Shimmie2;
 final class AutoComplete extends Extension
 {
     public const KEY = "autocomplete";
+    public const CK_AUTOCOMPLETE = "autocomplete-%d-%s";
 
     #[EventListener(priority: 30)] // before Home
     public function onPageRequest(PageRequestEvent $event): void
@@ -37,7 +38,7 @@ final class AutoComplete extends Extension
         }
 
         # memcache keys can't contain spaces
-        $cache_key = "autocomplete:$limit:" . md5($search);
+        $cache_key = cache_key(self::CK_AUTOCOMPLETE, $limit, $search);
         $limitSQL = "";
         $search = str_replace('_', '\_', $search);
         $search = str_replace('%', '\%', $search);

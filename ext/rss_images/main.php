@@ -53,12 +53,6 @@ final class RSSImages extends Extension
         }
     }
 
-    #[EventListener]
-    public function onPostInfoSet(PostInfoSetEvent $event): void
-    {
-        Ctx::$cache->delete("rss-item-image:{$event->image->id}");
-    }
-
     /**
      * @param Post[] $images
      * @param search-term-array $search_terms

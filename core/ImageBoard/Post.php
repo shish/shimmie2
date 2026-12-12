@@ -20,6 +20,7 @@ final class Post implements \ArrayAccess
 {
     public const MEDIA_DIR = "images";
     public const THUMBNAIL_DIR = "thumbs";
+    public const CK_POST_TAGS = "post-%d.tags";
 
     private bool $in_db = false;
 
@@ -628,7 +629,7 @@ final class Post implements \ArrayAccess
             ", ["id" => $this->id]);
 
             Log::info("core_image", "Tags for Post #{$this->id} set to: ".Tag::implode($tags));
-            Ctx::$cache->delete("image-{$this->id}-tags");
+            Ctx::$cache->delete(cache_key(self::CK_POST_TAGS, $this->id));
         }
     }
 

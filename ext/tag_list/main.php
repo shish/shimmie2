@@ -8,6 +8,9 @@ namespace Shimmie2;
 final class TagList extends Extension
 {
     public const KEY = "tag_list";
+    public const CK_POPULAR_TAGS = "popular_tags";
+    public const CK_RELATED_TAGS = "search-%s.related_tags";
+    public const CK_TAG_LIST_OMITTED_TAGS = "tag_list_omitted_tags-%s";
 
     #[EventListener]
     public function onPostListBuilding(PostListBuildingEvent $event): void
@@ -43,7 +46,7 @@ final class TagList extends Extension
         $tags_config = Ctx::$config->get(TagListConfig::OMIT_TAGS);
 
         return cache_get_or_set(
-            "tag_list_omitted_tags:" . $tags_config,
+            cache_key(self::CK_TAG_LIST_OMITTED_TAGS, $tags_config),
             function () use ($tags_config) {
                 $tags = Tag::explode($tags_config, false);
 
@@ -125,7 +128,7 @@ final class TagList extends Extension
 
     private function add_popular_block(): void
     {
-        $tags = Ctx::$cache->get("popular_tags");
+        $tags = Ctx::$cache->get(self::CK_POPULAR_TAGS);
         if (is_null($tags)) {
             $omitted_tags = self::get_omitted_tags();
 
@@ -155,7 +158,7 @@ final class TagList extends Extension
 
             $tags = Ctx::$database->get_all($query, $args);
 
-            Ctx::$cache->set("popular_tags", $tags, 600);
+            Ctx::$cache->set(self::CK_POPULAR_TAGS, $tags, 600);
         }
         if (count($tags) > 0) {
             $this->theme->display_popular_block($tags);
@@ -184,7 +187,7 @@ final class TagList extends Extension
      */
     public static function get_related_tags(array $search, int $limit): array
     {
-        $cache_key = "related_tags:" . md5(SearchTerm::implode($search));
+        $cache_key = cache_key(self::CK_RELATED_TAGS, SearchTerm::implode($search));
         $related_tags = Ctx::$cache->get($cache_key);
 
         if (is_null($related_tags)) {
