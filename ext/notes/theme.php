@@ -10,8 +10,8 @@ use function MicroHTML\{FORM, INPUT, SCRIPT};
 use MicroHTML\HTMLElement;
 
 /**
- * @phpstan-type NoteHistoryRow array{image_id:int,note_id:int,review_id:int,user_name:string,note:string,date:string}
- * @phpstan-type NoteRow array{id:int,x1:int,y1:int,height:int,width:int,note:string}
+ * @phpstan-import-type NoteHistoryRow from Notes
+ * @phpstan-import-type NoteRow from Notes
  */
 class NotesTheme extends Themelet
 {

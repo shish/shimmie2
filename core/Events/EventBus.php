@@ -16,9 +16,12 @@ function send_event(Event $event): Event
     return Ctx::$event_bus->send_event($event);
 }
 
+/**
+ * @phpstan-type EventListeners array<class-string<Event>, list<array{0: Extension, 1: string}>>
+ */
 final class EventBus
 {
-    /** @var array<class-string<Event>, list<array{0: Extension, 1: string}>> $event_listeners */
+    /** @var EventListeners */
     private readonly array $event_listeners;
     public private(set) int $event_count = 0;
     private ?float $deadline = null;
@@ -54,7 +57,7 @@ final class EventBus
      * Check which extensions are installed, supported, and active;
      * scan them for on<EventName>() functions; return a map of them
      *`
-     * @return array<class-string<Event>, list<array{0: Extension, 1: string}>> $event_listeners
+     * @return EventListeners
      */
     private function calc_event_listeners(): array
     {
@@ -118,7 +121,6 @@ final class EventBus
             foreach ($listeners as $_id => $listener) {
                 [$listener, $method] = $listener;
 
-                // @phpstan-ignore argument.type (phpstan thinks get_class can return false?)
                 $class_name = $this->namespaced_class_name(\get_class($listener));
                 $classes[] = $class_name;
                 $t[] = "[\$$class_name, '$method']";

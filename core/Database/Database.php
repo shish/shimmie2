@@ -40,7 +40,6 @@ class Database
         if (is_null($this->db)) {
             $this->db = new PDO($this->dsn);
             $this->connect_engine();
-            assert(!is_null($this->db));
             $this->get_engine()->init($this->db);
             $this->begin_transaction();
             assert(!is_null($this->db));
@@ -125,7 +124,6 @@ class Database
     {
         if (is_null($this->engine)) {
             $this->connect_engine();
-            assert(!is_null($this->engine));
         }
         return $this->engine;
     }

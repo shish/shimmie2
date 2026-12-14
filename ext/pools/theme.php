@@ -10,7 +10,7 @@ use function MicroHTML\emptyHTML;
 use MicroHTML\HTMLElement;
 
 /**
- * @phpstan-type PoolHistoryRow array{id:int,pool_id:int,title:string,user_name:string,action:int,images:string,count:int,date:string}
+ * @phpstan-import-type PoolHistoryRow from Pools
  */
 class PoolsTheme extends Themelet
 {

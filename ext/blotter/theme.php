@@ -7,7 +7,7 @@ namespace Shimmie2;
 use function MicroHTML\{A, BR, DIV, INPUT, LI, P, SPAN, TABLE, TBODY, TD, TEXTAREA, TFOOT, TH, THEAD, TR, UL, emptyHTML};
 
 /**
- * @phpstan-type BlotterRow array{id:int,entry_date:string,entry_text:string,important:bool}
+ * @phpstan-import-type BlotterRow from Blotter
  */
 class BlotterTheme extends Themelet
 {

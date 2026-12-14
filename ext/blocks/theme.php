@@ -7,7 +7,7 @@ namespace Shimmie2;
 use function MicroHTML\{INPUT, OPTION, SELECT, TABLE, TD, TEXTAREA, TH, TR};
 
 /**
- * @phpstan-type BlockRow array{id:int,title:string,area:string,priority:int,userclass:string,pages:string,content:string}
+ * @phpstan-import-type BlockRow from Blocks
  */
 class BlocksTheme extends Themelet
 {
