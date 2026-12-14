@@ -8,7 +8,7 @@ use function MicroHTML\{A, B, BR, TABLE, TBODY, TD, THEAD, TR, emptyHTML, joinHT
 use function MicroHTML\{INPUT};
 
 /**
- * @phpstan-type Report array{id: int, image: Post, reason: string, reporter_name: string}
+ * @phpstan-import-type Report from ReportImage
  */
 class ReportImageTheme extends Themelet
 {
