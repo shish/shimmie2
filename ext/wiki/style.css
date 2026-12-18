@@ -16,7 +16,40 @@
 .diff-html TD {
     text-align: left;
 }
-
+.wiki-tools {
+	display: flex;
+	gap: 1em;
+}
+.wiki-admin-tools {
+	display: flex;
+	gap: 1em;
+	margin-left: auto;
+}
+.wiki-admin-tools * {
+	margin: 0;
+}
 .wiki-edit-body {
     width: 100%;
+}
+
+.wiki-changes {
+	display: inline-flex;
+	gap: .5em;
+	margin: 0 .5em;
+}
+
+.wiki-reason {
+	word-break: break-word;
+}
+
+.wiki-body-length {
+	color: #888;
+}
+
+.wiki-insertions {
+	color: var(--added-background);
+}
+
+.wiki-deletions {
+	color: var(--removed-background);
 }
