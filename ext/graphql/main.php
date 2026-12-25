@@ -78,6 +78,11 @@ final class GraphQL extends Extension
     public static function get_schema(): Schema
     {
         $sSchema = Ctx::$tracer->startSpan("Create Schema");
+        // Schema only looks at classes which are already loaded,
+        // and these core classes are autoloaded on first use
+        foreach ([Post::class, Search::class, TagUsage::class, User::class, UserClass::class] as $class) {
+            class_exists($class);
+        }
         $schema = new \GQLA\Schema();
         $sSchema->end();
         return $schema;

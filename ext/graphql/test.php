@@ -14,6 +14,8 @@ final class GraphQLTest extends ShimmiePHPUnitTestCase
         $schema = GraphQL::get_schema();
         $schema->assertValid();
         self::assertNotEmpty($schema->getTypeMap());
+        self::assertTrue($schema->getQueryType()?->hasField("posts"));
+        self::assertTrue($schema->getQueryType()->hasField("tags"));
     }
 
     /**
