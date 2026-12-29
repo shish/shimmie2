@@ -42,6 +42,7 @@ Installer::create_tables(Ctx::$database);
 Ctx::$config = new DatabaseConfig(Ctx::$database);
 Ctx::$config->set(ThumbnailConfig::ENGINE, "static");
 Ctx::$config->set(SetupConfig::NICE_URLS, true);
+Ctx::$config->set(SiteCaptchaConfig::ALLOWED_IPS, "0.0.0.0/0\n::/0");
 _load_theme_files();
 Ctx::$page = new Page();
 Ctx::$event_bus = new EventBus();
