@@ -51,7 +51,7 @@ final class SiteCaptchaTest extends ShimmiePHPUnitTestCase
     public function testWhitelists(): void
     {
         /* IP addresses */
-        Ctx::$config->set(SiteCaptchaConfig::ALLOWED_IPS, "127.0.0.1, 127.1.0.0/24 ");
+        Ctx::$config->set(SiteCaptchaConfig::ALLOWED_IPS, "127.0.0.1\n 127.1.0.0/24 ");
         $_SERVER['REMOTE_ADDR'] = "127.0.0.1";
         self::get_page("post/list");
         self::assert_no_text("Captcha verification");
@@ -66,7 +66,7 @@ final class SiteCaptchaTest extends ShimmiePHPUnitTestCase
 
         /* User agents */
         Ctx::$cache->delete(SiteCaptcha::CK_UA_WHITELIST);
-        Ctx::$config->set(SiteCaptchaConfig::ALLOWED_USERAGENTS, "test/1, testbot/2.0 ");
+        Ctx::$config->set(SiteCaptchaConfig::ALLOWED_USERAGENTS, "test/1\n testbot/2.0 ");
         $_SERVER["HTTP_USER_AGENT"] = "testbot/2.0";
         self::get_page("post/list");
         self::assert_no_text("Captcha verification");

@@ -69,14 +69,14 @@ class SiteCaptcha extends Extension
 
     public static function get_token(string $extra = ""): string
     {
-        return hash("sha3-256", Network::get_session_ip() . $extra . SECRET);
+        return hash("sha3-256", Network::get_session_ip() . $extra . SysConfig::getSecret());
     }
 
     /** @return string[] */
     private function get_allowed_paths(): array
     {
         return cache_get_or_set(self::CK_PATH_WHITELIST, function () {
-            $rows = explode(",", Ctx::$config->get(SiteCaptchaConfig::ALLOWED_PATHS) ?: "");
+            $rows = explode("\n", Ctx::$config->get(SiteCaptchaConfig::ALLOWED_PATHS) ?: "");
             $rows = array_map(trim(...), $rows);
             return array_filter($rows, fn ($v) => !empty($v));
         }, 60);
@@ -85,7 +85,7 @@ class SiteCaptcha extends Extension
     private function is_useragent_whitelisted(): bool
     {
         $uas = cache_get_or_set(self::CK_UA_WHITELIST, function () {
-            $rows = explode(",", Ctx::$config->get(SiteCaptchaConfig::ALLOWED_USERAGENTS) ?: "");
+            $rows = explode("\n", Ctx::$config->get(SiteCaptchaConfig::ALLOWED_USERAGENTS) ?: "");
             $rows = array_map(trim(...), $rows);
             return array_filter($rows, fn ($v) => !empty($v));
         }, 60);
@@ -104,7 +104,7 @@ class SiteCaptcha extends Extension
         $ips = Ctx::$cache->get(self::CK_IP_WHITELIST);
         $networks = Ctx::$cache->get(self::CK_NETWORK_WHITELIST);
         if (is_null($ips) || is_null($networks)) {
-            $rows = explode(",", Ctx::$config->get(SiteCaptchaConfig::ALLOWED_IPS) ?: "");
+            $rows = explode("\n", Ctx::$config->get(SiteCaptchaConfig::ALLOWED_IPS) ?: "");
 
             $ips = []; // regular ips, e.g. 127.0.0.1
             $networks = []; // CIDR format, e.g. 127.0.0.1/24

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Shimmie2;
 
-use function MicroHTML\{A, BODY, DIV, FORM, H1, IMG, INPUT, META, SCRIPT, STYLE, TITLE, emptyHTML, rawHTML};
+use function MicroHTML\{A, BODY, DIV, FORM, H1, IMG, INPUT, META, SCRIPT, STYLE, TITLE, emptyHTML};
 
 class SiteCaptchaTheme extends Themelet
 {
@@ -18,10 +18,9 @@ class SiteCaptchaTheme extends Themelet
         Ctx::$page->set_data(MimeType::HTML, (string)Ctx::$page->html_html(
             emptyHTML(
                 TITLE("Captcha verification"),
-                META(["http-equiv" => "refresh", "url" => $url]),
+                META(["http-equiv" => "refresh", "content" => "3; url=$url"]),
                 META(["http-equiv" => "Content-Type", "content" => "text/html;charset=utf-8"]),
                 META(["name" => "viewport", "content" => "width=device-width, initial-scale=1"]),
-                rawHTML("<script type=\"text/javascript\">const CAPTCHA_REDIRECT = \"$url\"</script>"),
                 SCRIPT(["type" => "text/javascript", "src" => "{$data_href}/ext/site_captcha/captcha.js"]),
                 STYLE("
                     .delayed-text {
@@ -37,7 +36,7 @@ class SiteCaptchaTheme extends Themelet
                 ["style" => 'background-image:url("'. make_link("captcha/css?$time") .'");'],
                 IMG(["id" => "img", "style" => "display:none;", "src" => make_link("captcha/image?$time")]),
                 H1(["class" => "delayed-text"], "Loading..."),
-                A(["class" => "delayed-text", "style" => "animation-delay:5s", "href" => $url], "Your browser might not be redirecting automatically, please click this link"),
+                A(["class" => "delayed-text", "id" => "redirect_link", "style" => "animation-delay:5s", "href" => $url], "Your browser might not be redirecting automatically, please click this link"),
             )
         ));
 
