@@ -88,18 +88,28 @@ final class Network
     {
         $ips = [];
         // \Safe\dns_get_record is broken due to implicit `nameservers=null`
-        $records = \dns_get_record($host, DNS_A + DNS_AAAA);
-        if ($records === false) {
-            return $ips;
-        }
-        foreach ($records as $record) {
-            if (isset($record['ip'])) {
-                $ips[] = IPAddressV4::parse($record['ip']);
-            } elseif (isset($record['ipv6'])) {
-                $ips[] = IPAddressV6::parse($record['ipv6']);
+        $records = @\dns_get_record($host, DNS_A + DNS_AAAA);
+        if ($records !== false) {
+            foreach ($records as $record) {
+                if (isset($record['ip'])) {
+                    $ips[] = IPAddressV4::parse($record['ip']);
+                } elseif (isset($record['ipv6'])) {
+                    $ips[] = IPAddressV6::parse($record['ipv6']);
+                }
             }
         }
-        return array_unique($ips);
+
+        // Fallback for environments where dns_get_record() is unavailable/fails
+        if (empty($ips)) {
+            $a = @\gethostbynamel($host);
+            if ($a !== false) {
+                foreach ($a as $ip) {
+                    $ips[] = IPAddressV4::parse($ip);
+                }
+            }
+        }
+
+        return array_values(array_unique($ips));
     }
 
     /**

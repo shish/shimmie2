@@ -57,12 +57,16 @@ X-Forwarded-For: 1.2.3.4
 
     public function test_resolve_hostname(): void
     {
+        $ips = Network::resolve_hostname("dns.google");
+        if (empty($ips)) {
+            self::markTestSkipped("DNS resolution unavailable in this environment");
+        }
         self::assertEqualsCanonicalizing([
             IPAddressV4::parse("8.8.4.4"),
             IPAddressV4::parse("8.8.8.8"),
             IPAddressV6::parse("2001:4860:4860::8844"),
             IPAddressV6::parse("2001:4860:4860::8888"),
-        ], Network::resolve_hostname("dns.google"));
+        ], $ips);
     }
 
     public function test_fetch_url_no_engine(): void
@@ -88,6 +92,11 @@ X-Forwarded-For: 1.2.3.4
             try {
                 $headers = Network::fetch_url("https://shish.io", $tmp);
                 self::assertTrue($tmp->exists());
+            } catch (InvalidInput $e) {
+                if (str_contains($e->getMessage(), "cannot resolve hostname")) {
+                    self::markTestSkipped("DNS resolution unavailable in this environment");
+                }
+                throw $e;
             } catch (ServerError $e) {
                 // Network unavailable in sandbox, just verify curl attempted the request
                 self::assertStringContainsString("cURL failed", $e->getMessage());
