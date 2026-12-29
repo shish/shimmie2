@@ -29,7 +29,12 @@ final class RobotsTxt extends Extension
     {
         if ($event->page_matches("robots.txt")) {
             $rbe = send_event(new RobotsBuildingEvent());
-            Ctx::$page->set_data(MimeType::TEXT, join("\n", $rbe->parts) . "\n");
+            $body = join("\n", $rbe->parts);
+            $custom = trim(Ctx::$config->get(RobotsTxtConfig::CUSTOM_CONTENT) ?? "");
+            if ($custom !== "") {
+                $body .= "\n\n" . $custom;
+            }
+            Ctx::$page->set_data(MimeType::TEXT, $body . "\n");
         }
     }
 
